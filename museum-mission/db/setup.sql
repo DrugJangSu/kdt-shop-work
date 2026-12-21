@@ -25,3 +25,9 @@ SELECT 'ANNEX', '별관 전시실'
 INSERT INTO museum_hall (code, display_name)
 SELECT 'MAIN', '본관 전시실'
     WHERE NOT EXISTS (SELECT 1 FROM museum_hall WHERE code = 'MAIN');
+
+USE kdt_museum;
+SELECT DATABASE();
+SHOW TABLES;
+SELECT code, display_name FROM museum_hall ORDER BY code;
+SELECT COUNT(*) AS exhibit_count FROM museum_exhibit;
