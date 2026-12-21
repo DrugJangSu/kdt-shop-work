@@ -1,0 +1,17 @@
+### 1. 목록: 200, 아침에 본 글 5개
+GET http://127.0.0.1:8080/api/v1/posts
+
+### 2. 단건: 200
+GET http://127.0.0.1:8080/api/v1/posts/1
+
+### 3. 없는 글: 404
+GET http://127.0.0.1:8080/api/v1/posts/999
+
+### 4. 생성: 201
+POST http://127.0.0.1:8080/api/v1/posts
+Content-Type: application/json
+
+{"title": "코틀린 글", "body": "코틀린으로 저장"}
+
+### 5. 삭제: 204 (4번에서 받은 id로)
+DELETE http://127.0.0.1:8080/api/v1/posts/6
