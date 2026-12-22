@@ -1,0 +1,38 @@
+@base = http://127.0.0.1:8080
+
+### 1. 참고글과 캐시 확인에 쓸 글을 등록
+< {%
+    client.global.clear("kdtChapter04PostId");
+%}
+POST {{base}}/api/v1/posts
+Content-Type: application/json
+
+{"title":"참고글 연결 확인","body":"04차시에서 만든 글"}
+
+> {%
+    const id = response.body?.id;
+    if (response.status === 201 && Number.isSafeInteger(id) && id > 0) {
+        client.global.set("kdtChapter04PostId", String(id));
+    }
+%}
+
+### 2. 외부 글 3번의 제목만 읽기
+GET {{base}}/api/v1/outside/posts/3
+
+### 3. 우리 글과 외부 글 3번을 함께 읽기
+GET {{base}}/api/v1/posts/{{kdtChapter04PostId}}/reference?outsidePostId=3
+
+### 4. 우리 글과 외부 작성자 1번의 글 목록 읽기
+GET {{base}}/api/v1/posts/{{kdtChapter04PostId}}/references?outsidePostId=1
+
+### 5. 같은 첫 페이지를 두 번 요청
+GET {{base}}/api/v1/posts?page=0&size=2
+
+### 6. 페이지 크기만 바꿔 다른 키 만들기
+GET {{base}}/api/v1/posts?page=0&size=1
+
+### 7. 1번에서 저장한 글의 ID와 제목 확인
+GET {{base}}/api/v1/posts/{{kdtChapter04PostId}}
+
+### 8. 7번의 ID와 제목이 1번과 같을 때 그 글만 삭제
+DELETE {{base}}/api/v1/posts/{{kdtChapter04PostId}}
