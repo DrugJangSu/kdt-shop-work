@@ -6,6 +6,8 @@ import org.springframework.data.domain.Sort
 import org.springframework.data.repository.findByIdOrNull
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import org.springframework.cache.annotation.CacheEvict
+import org.springframework.cache.annotation.Cacheable
 
 @Service
 class PostService(
@@ -13,6 +15,7 @@ class PostService(
     private val postRepository: PostRepository,
 ) {
     @Transactional(readOnly = true)
+    @Cacheable(cacheNames = ["shopPosts"], key = "#pageable.pageNumber + '-' + #pageable.pageSize")
     fun list(pageable: Pageable): PostPageResponse {
         // 요청의 페이지·크기는 사용하고 정렬은 기존 API 기준으로 지정한다.
         val fixed = PageRequest.of(pageable.pageNumber, pageable.pageSize, Sort.by("title", "id"))
@@ -29,6 +32,7 @@ class PostService(
     fun one(id: Long): PostResponse = findPost(id).toResponse()
 
     @Transactional
+    @CacheEvict(cacheNames = ["shopPosts"], allEntries = true)
     fun create(request: PostCreateRequest): PostResponse {
         val author = memberRepository.findByLoginId("shop01")
             ?: throw NoSuchElementException("shop01 member missing")
@@ -36,6 +40,7 @@ class PostService(
     }
 
     @Transactional
+    @CacheEvict(cacheNames = ["shopPosts"], allEntries = true)
     fun delete(id: Long) {
         postRepository.delete(findPost(id))
     }
