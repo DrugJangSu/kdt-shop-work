@@ -65,4 +65,11 @@ class PostService(
         title = title,
         loginId = member.loginId,
     )
+    @Transactional
+    @CacheEvict(cacheNames = ["shopPosts"], allEntries = true)
+    fun createForMember(memberId: Long, title: String, body: String): Long {
+        val author = memberRepository.findByIdOrNull(memberId)
+            ?: throw IllegalArgumentException("회원이 없습니다. id=$memberId")
+        return checkNotNull(savePost(author, title, body).id)
+    }
 }
