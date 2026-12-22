@@ -33,4 +33,9 @@ dependencies {
     runtimeOnly("com.mysql:mysql-connector-j")
     implementation("io.github.openfeign.querydsl:querydsl-jpa:$querydslVersion")
     ksp("io.github.openfeign.querydsl:querydsl-ksp-codegen:$querydslVersion")
+    // 외부 HTTP 호출, Spring 캐시, Redis 연결을 이 모듈에서 사용한다.
+    implementation("org.springframework.boot:spring-boot-starter-restclient")
+    implementation("org.springframework.boot:spring-boot-starter-cache")
+    implementation("org.springframework.boot:spring-boot-starter-data-redis")
+    implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.2.0") // API 문서 애너테이션을 제공한다.
 }

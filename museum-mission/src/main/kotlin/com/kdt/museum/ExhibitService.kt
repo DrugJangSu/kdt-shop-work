@@ -1,5 +1,7 @@
 package com.kdt.museum
 
+import org.springframework.cache.annotation.CacheEvict   // ← 추가
+import org.springframework.cache.annotation.Cacheable    // ← 추가
 import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Pageable
 import org.springframework.data.domain.Sort
@@ -13,6 +15,8 @@ class ExhibitService(
     private val exhibitRepository: ExhibitRepository,
 ) {
     @Transactional(readOnly = true)
+    // 같은 페이지 번호와 크기의 목록만 같은 키를 사용한다. 예: page=0, size=2 → museumExhibits::0-2
+    @Cacheable(cacheNames = ["museumExhibits"], key = "#pageable.pageNumber + '-' + #pageable.pageSize")  // ← 추가
     fun list(pageable: Pageable): ExhibitPageResponse {
         // 요청의 페이지·크기는 쓰고, 정렬은 전시명 → ID 오름차순으로 고정한다.
         val fixed = PageRequest.of(pageable.pageNumber, pageable.pageSize, Sort.by("name", "id"))
@@ -29,6 +33,8 @@ class ExhibitService(
     fun one(id: Long): ExhibitResponse = findExhibit(id).toResponse()
 
     @Transactional
+    // 등록에 성공하면 모든 페이지의 목록 캐시를 지운다.
+    @CacheEvict(cacheNames = ["museumExhibits"], allEntries = true)  // ← 추가
     fun create(request: ExhibitCreateRequest): ExhibitResponse {
         // MAIN이 없으면 다른 전시실로 대신하지 않고 등록을 중단한다.
         val hall = hallRepository.findByCode("MAIN")
@@ -40,6 +46,8 @@ class ExhibitService(
     }
 
     @Transactional
+    // 삭제에 성공하면 모든 페이지의 목록 캐시를 지운다.
+    @CacheEvict(cacheNames = ["museumExhibits"], allEntries = true)  // ← 추가
     fun delete(id: Long) {
         exhibitRepository.delete(findExhibit(id))
     }

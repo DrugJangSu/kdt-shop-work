@@ -1,0 +1,23 @@
+@base = http://127.0.0.1:8082
+
+### 1. 확인용 전시 등록: 201 (응답의 id를 자동으로 기억한다)
+POST {{base}}/api/v1/exhibits
+Content-Type: application/json
+
+{"name":"외부 소장품 연결 확인","description":"과제 04 1절 확인용 전시"}
+
+> {%
+    client.global.set("exhibitId", String(response.body.id));
+%}
+
+### 2. 전시 + 외부 소장품: 200
+GET {{base}}/api/v1/exhibits/{{exhibitId}}/reference?artworkId=129884
+
+### 3. artworkId 생략: 400
+GET {{base}}/api/v1/exhibits/{{exhibitId}}/reference
+
+### 4. 없는 전시: 404 NOT_FOUND
+GET {{base}}/api/v1/exhibits/999999/reference?artworkId=129884
+
+### 5. 확인용 전시 삭제: 204
+DELETE {{base}}/api/v1/exhibits/{{exhibitId}}
