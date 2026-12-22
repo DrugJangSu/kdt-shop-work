@@ -5,6 +5,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 
+// 글 테이블을 읽고 쓰는 저장소다. 기본 기능은 JpaRepository가 제공하고, 아래에 목록 조회를 직접 추가했다.
 interface PostRepository : JpaRepository<Post, Long> {
     // SELECT의 id, title, loginId를 이 순서대로 PostItem 생성자에 넘긴다.
     @Query(
@@ -17,6 +18,7 @@ interface PostRepository : JpaRepository<Post, Long> {
             select count(p) from Post p join p.member m
         """,
     )
+    // 글 목록을 PostItem 클래스에 담아 페이지 단위로 조회한다.
     fun findPageItems(pageable: Pageable): Page<PostItem>
 
     // 인터페이스 방식에서는 select 별칭을 PostListView의 프로퍼티 이름과 맞춘다.
@@ -29,5 +31,6 @@ interface PostRepository : JpaRepository<Post, Long> {
             select count(p) from Post p join p.member m
         """,
     )
+    // 글 목록을 PostListView 인터페이스에 담아 페이지 단위로 조회한다.
     fun findPageView(pageable: Pageable): Page<PostListView>
 }

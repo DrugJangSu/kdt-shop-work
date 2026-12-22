@@ -2,11 +2,13 @@ package com.kdt.shop
 
 import org.springframework.stereotype.Service
 
+// 내 DB의 글과 외부 서버의 글을 함께 묶어 돌려주는 서비스다.
 @Service
 class PostReferenceService(
     private val postService: PostService,
     private val outsidePostClient: OutsidePostClient,
 ) {
+    // 내 글 한 건과 외부 글 한 건을 합쳐서 돌려준다.
     fun one(id: Long, outsidePostId: Int): PostReferenceResponse {
         // 외부 요청을 기다리는 동안 로컬 DB 트랜잭션을 계속 열어 두지 않는다.
         val post = postService.one(id)
@@ -21,6 +23,7 @@ class PostReferenceService(
         return PostReferenceResponse(post, reference)
     }
 
+    // 내 글 한 건과 외부 작성자의 글 목록을 합쳐서 돌려준다.
     fun list(id: Long, outsideUserId: Int): PostReferencesResponse {
         val post = postService.one(id)
         // 외부 목록의 순서를 유지하며 각 원소에서 id와 제목을 꺼낸다. 누락된 필드가 있으면 변환을 중단한다.

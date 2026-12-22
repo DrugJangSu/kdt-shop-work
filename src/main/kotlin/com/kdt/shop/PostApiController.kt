@@ -21,19 +21,23 @@ import org.springframework.web.bind.annotation.RestController
 @Tag(name = "posts", description = "게시글 조회·생성·삭제 API")
 class PostApiController(private val postService: PostService) {
     @Operation(summary = "게시글 목록 조회", description = "page는 0부터, 기본 size는 20입니다. title,id 오름차순으로 정렬합니다.")
+    // GET /api/v1/posts 요청을 받아 글 목록을 돌려준다.
     @GetMapping
     // Spring이 쿼리의 page·size를 Pageable로 읽는다. @ParameterObject는 API 문서 표시를 돕는다.
     fun list(@ParameterObject pageable: Pageable): PostPageResponse = postService.list(pageable)
 
+    // GET /api/v1/posts/3 처럼 번호를 붙여 요청하면 글 한 건을 돌려준다.
     @GetMapping("/{id}")
     // URL의 {id}를 Long으로 읽어 글 한 건의 조회를 요청한다.
     fun one(@PathVariable("id") id: Long): PostResponse = postService.one(id)
 
+    // POST /api/v1/posts 요청으로 새 글을 만든다.
     @PostMapping
     // JSON을 DTO로 읽는다. 저장 결과는 201 응답에 담는다.
     fun create(@RequestBody request: PostCreateRequest): ResponseEntity<PostResponse> =
         ResponseEntity.status(HttpStatus.CREATED).body(postService.create(request))
 
+    // DELETE /api/v1/posts/3 요청으로 글을 지운다.
     @DeleteMapping("/{id}")
     // 삭제를 마치면 본문 없이 204로 응답한다. 글이 없으면 예외 처리기가 404를 고른다.
     @ResponseStatus(HttpStatus.NO_CONTENT)

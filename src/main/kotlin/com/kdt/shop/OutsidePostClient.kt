@@ -6,9 +6,11 @@ import org.springframework.stereotype.Service
 import org.springframework.web.client.RestClient
 import org.springframework.web.client.body
 
+// 외부 서버에 HTTP 요청을 보내 글을 가져오는 클래스다.
 @Service
 class OutsidePostClient(
     builder: RestClient.Builder,
+    // 외부 서버 주소는 설정 파일의 shop.outside.base-url 값에서 가져온다.
     @Value("\${shop.outside.base-url}") baseUrl: String,
 ) {
     // Boot가 주입한 Builder에 환경 설정의 기준 주소를 붙여 클라이언트를 만든다.
@@ -18,6 +20,7 @@ class OutsidePostClient(
     fun title(id: Int): OutsideTitle =
         OutsideTitle(checkNotNull(read(id).title) { "outside response missing" })
 
+    // 외부 서버에서 글 한 건을 가져온다. 제목이 없으면 에러를 낸다.
     fun read(id: Int): OutSidePost {
         // 설정에 적힌 주소와 id를 조합한다. id가 3이면 경로는 /posts/3이다.
         val found = restClient.get()
