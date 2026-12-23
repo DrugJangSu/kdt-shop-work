@@ -5,12 +5,20 @@ import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.ExceptionHandler
 import org.springframework.web.bind.annotation.RestControllerAdvice
 
-// 컨트롤러에서 난 예외를 잡아 JSON 응답으로 바꾸는 클래스다.
+// 없는 전시실을 나타낸다. 없는 전시는 기존 NotFoundException을 그대로 쓴다.   // ← 2절
+class HallNotFoundException : RuntimeException()
+
 @RestControllerAdvice
 class ExhibitExceptionAdvice {
-    // 서비스에서 전시를 찾지 못한 경우(NotFoundException)에만 약속한 404 JSON으로 바꾼다.
+    // 전시를 찾지 못한 경우 (기존 그대로)
     @ExceptionHandler(NotFoundException::class)
     fun handleNotFound(): ResponseEntity<ApiError> =
         ResponseEntity.status(HttpStatus.NOT_FOUND)
             .body(ApiError("NOT_FOUND", "전시를 찾을 수 없습니다."))
+
+    // 전시실을 찾지 못한 경우: 같은 404지만 code로 구분한다.                    // ← 2절
+    @ExceptionHandler(HallNotFoundException::class)
+    fun handleHallNotFound(): ResponseEntity<ApiError> =
+        ResponseEntity.status(HttpStatus.NOT_FOUND)
+            .body(ApiError("HALL_NOT_FOUND", "전시실을 찾을 수 없습니다."))
 }
