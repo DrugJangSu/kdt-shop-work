@@ -1,0 +1,51 @@
+@museumBase = http://127.0.0.1:8082
+@annexHallId = 1
+
+### 1. 기본 API로 MAIN 전시실에 등록 (한 번만)
+POST {{museumBase}}/api/v1/exhibits
+Content-Type: application/json
+
+{"name":"Aurora Trail","description":"새벽 빛을 소개합니다."}
+
+### 2. 기본 목록의 현재 건수와 Redis 키 확인
+GET {{museumBase}}/api/v1/exhibits?page=0&size=2
+
+### 3. 없는 전시실에 등록 시도
+POST {{museumBase}}/api/v1/querydsl/exhibits
+Content-Type: application/json
+
+{"hallId":0,"name":"No Hall","description":"등록되지 않아야 합니다."}
+
+### 4. 실제 ANNEX 전시실에 등록 (한 번만)
+< {%
+    client.global.clear("annexExhibitId");
+%}
+POST {{museumBase}}/api/v1/querydsl/exhibits
+Content-Type: application/json
+
+{"hallId":{{annexHallId}},"name":"Orbit Archive","description":"옛 궤도 지도를 보여 줍니다."}
+
+> {%
+    const id = response.body?.id;
+    if (response.status === 201 && Number.isSafeInteger(id) && id > 0) {
+        client.global.set("annexExhibitId", String(id));
+    }
+%}
+
+### 5. 새 전시와 전시실을 함께 조회
+GET {{museumBase}}/api/v1/querydsl/exhibits/{{annexExhibitId}}
+
+### 6. 요청의 sort와 무관하게 ID가 큰 전시부터 조회
+GET {{museumBase}}/api/v1/querydsl/exhibits/page?page=0&size=1&sort=name,asc
+
+### 7. QueryDSL의 두 번째 페이지 조회
+GET {{museumBase}}/api/v1/querydsl/exhibits/page?page=1&size=1
+
+### 8. 기본 목록의 갱신된 건수와 정렬 확인
+GET {{museumBase}}/api/v1/exhibits?page=0&size=2
+
+### 9. 없는 전시의 QueryDSL 단건 조회
+GET {{museumBase}}/api/v1/querydsl/exhibits/0
+
+### 10. 빈 페이지
+GET {{museumBase}}/api/v1/querydsl/exhibits/page?page=2&size=1
