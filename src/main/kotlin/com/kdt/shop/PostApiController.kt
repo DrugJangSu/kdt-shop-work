@@ -1,5 +1,6 @@
 package com.kdt.shop
 
+import jakarta.validation.Valid
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.tags.Tag
 import org.springdoc.core.annotations.ParameterObject
@@ -33,8 +34,8 @@ class PostApiController(private val postService: PostService) {
 
     // POST /api/v1/posts 요청으로 새 글을 만든다.
     @PostMapping
-    // JSON을 DTO로 읽는다. 저장 결과는 201 응답에 담는다.
-    fun create(@RequestBody request: PostCreateRequest): ResponseEntity<PostResponse> =
+    // JSON을 DTO로 읽은 뒤 @Valid 검사를 통과하면 서비스에 전달하고 201을 반환한다.
+    fun create(@Valid @RequestBody request: PostCreateRequest): ResponseEntity<PostResponse> =
         ResponseEntity.status(HttpStatus.CREATED).body(postService.create(request))
 
     // DELETE /api/v1/posts/3 요청으로 글을 지운다.

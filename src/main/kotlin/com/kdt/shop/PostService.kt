@@ -41,7 +41,9 @@ class PostService(
         // 작성자는 아이디가 shop01인 회원으로 고정하며, 없으면 에러를 낸다.
         val author = memberRepository.findByLoginId("shop01")
             ?: throw NoSuchElementException("shop01 member missing")
-        return savePost(author, request.title, request.body).toResponse()
+        val title = requireNotNull(request.title) { "title required" }
+        val body = requireNotNull(request.body) { "body required" }
+        return savePost(author, title, body).toResponse()
     }
 
     // 글을 삭제한다. 목록이 바뀌므로 저장된 캐시를 모두 지운다.
