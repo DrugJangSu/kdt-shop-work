@@ -9,6 +9,7 @@ import org.springframework.data.repository.findByIdOrNull
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
+// 전시 조회·등록·삭제의 실제 업무를 처리하는 서비스다.
 @Service
 class ExhibitService(
     private val hallRepository: HallRepository,
@@ -29,6 +30,7 @@ class ExhibitService(
         )
     }
 
+    // 번호로 전시 한 건을 조회한다. 읽기 전용 트랜잭션을 쓴다.
     @Transactional(readOnly = true)
     fun one(id: Long): ExhibitResponse = findExhibit(id).toResponse()
 
@@ -52,6 +54,7 @@ class ExhibitService(
         exhibitRepository.delete(findExhibit(id))
     }
 
+    // 번호로 전시를 찾고, 없으면 NotFoundException을 던진다.
     private fun findExhibit(id: Long): Exhibit =
         exhibitRepository.findByIdOrNull(id) ?: throw NotFoundException("exhibit missing")
 

@@ -6,6 +6,7 @@ import org.springframework.data.domain.PageRequest
 import org.springframework.data.web.config.EnableSpringDataWebSupport
 import org.springframework.data.web.config.PageableHandlerMethodArgumentResolverCustomizer
 
+// 페이지 요청(page, size)의 기본값과 한도를 정하는 설정 클래스다.
 @Configuration
 @EnableSpringDataWebSupport
 class MuseumPageConfig {

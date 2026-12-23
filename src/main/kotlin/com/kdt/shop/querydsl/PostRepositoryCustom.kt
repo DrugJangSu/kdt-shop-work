@@ -4,6 +4,7 @@ import com.kdt.shop.Post
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 
+// QueryDSL로 직접 만들 조회 기능의 목록을 선언하는 인터페이스다.
 interface PostRepositoryCustom {
     // fetchOne()은 해당 게시글이 없으면 null을 반환한다.
     fun findPostWithMember(id: Long): Post?

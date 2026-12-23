@@ -1,5 +1,6 @@
 package com.kdt.museum.regex
 
+// 전시 코드 정규식을 연습하는 실행 함수다.
 fun main() {
     // EXH- 다음에 0~9 숫자 세 자리가 이어지는 부분을 검사하는 정규식을 만든다.
     val pattern = Regex("EXH-[0-9]{3}")

@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.RestController
 @RestController
 @RequestMapping("/api/v1/outside/posts")
 class OutsidePostController(private val outsidePostClient: OutsidePostClient) {
+    // GET 요청의 경로에 있는 번호로 외부 글 제목을 조회한다.
     @GetMapping("/{id}")
     fun one(@PathVariable("id") id: Int): OutsideTitle = outsidePostClient.title(id)
 }

@@ -6,6 +6,7 @@ import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
 
+// 내 글과 외부 글을 함께 조회하는 API 컨트롤러다.
 @RestController
 @RequestMapping("/api/v1/posts")
 class PostReferenceController(private val postReferenceService: PostReferenceService) {

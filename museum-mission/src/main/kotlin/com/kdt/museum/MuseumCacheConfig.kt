@@ -13,10 +13,12 @@ import tools.jackson.databind.json.JsonMapper
 import tools.jackson.module.kotlin.KotlinModule
 import java.time.Duration
 
+// Redis 캐시를 설정하는 클래스다.
 @Configuration
 // @Cacheable·@CacheEvict가 실제로 동작하게 켠다.
 @EnableCaching
 class MuseumCacheConfig {
+    // 캐시의 만료 시간과 저장 형식을 정한 관리자를 만든다.
     @Bean
     fun museumCacheManager(connectionFactory: RedisConnectionFactory): RedisCacheManager {
         // Kotlin DTO의 생성자를 사용해 캐시 JSON을 목록 응답으로 복원한다.

@@ -24,6 +24,7 @@ import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
 @WebMvcTest(PostApiController::class)
 @Import(ShopPageConfig::class, ApiExceptionAdvice::class)
 class PostApiControllerTest {
+    // 서버를 띄우지 않고 HTTP 요청을 흉내 내는 도구다.
     @Autowired
     lateinit var mockMvc: MockMvc
 
@@ -31,6 +32,7 @@ class PostApiControllerTest {
     @MockitoBean
     lateinit var postService: PostService
 
+    // 목록 조회가 200과 페이지 정보를 돌려주는지 확인한다.
     @Test
     fun listReturnsPage() {
         given(postService.list(any<Pageable>())).willReturn(
@@ -49,6 +51,7 @@ class PostApiControllerTest {
         assertEquals(2, captor.firstValue.pageSize)
     }
 
+    // page와 size를 생략하면 0과 20이 쓰이는지 확인한다.
     @Test
     fun defaultPageIsZeroAndSizeIsTwenty() {
         given(postService.list(any<Pageable>())).willReturn(PostPageResponse(arrayListOf(), 0, 20, 0))
@@ -68,6 +71,7 @@ class PostApiControllerTest {
         verifyNoInteractions(postService)
     }
 
+    // 올바른 생성 요청이 201을 돌려주는지 확인한다.
     @Test
     fun validCreateReturns201() {
         given(postService.create(any<PostCreateRequest>())).willReturn(PostResponse(9L, "alpha", "shop01"))
@@ -82,16 +86,19 @@ class PostApiControllerTest {
         assertEquals("body", captor.firstValue.body)
     }
 
+    // 공백뿐인 제목은 거절되는지 확인한다.
     @Test
     fun blankTitleIsRejected() {
         invalidBody("""{"title":"   ","body":"body"}""")
     }
 
+    // 빈 본문은 거절되는지 확인한다.
     @Test
     fun blankBodyIsRejected() {
         invalidBody("""{"title":"alpha","body":""}""")
     }
 
+    // 필드가 없거나 null이면 거절되는지 확인한다.
     @Test
     fun missingAndNullFieldsAreRejected() {
         invalidBody("""{"body":"body"}""")
@@ -107,11 +114,13 @@ class PostApiControllerTest {
         invalidBody("""{"title":"alpha","body":"${"b".repeat(101)}"}""")
     }
 
+    // 문법이 틀린 JSON은 거절되는지 확인한다.
     @Test
     fun malformedJsonIsRejected() {
         invalidBody("""{"title":"alpha" "body":"body"}""")
     }
 
+    // 삭제 성공 시 본문 없는 204인지 확인한다.
     @Test
     fun deleteReturns204WithoutBody() {
         val result = mockMvc.perform(delete("/api/v1/posts/9"))
@@ -121,6 +130,7 @@ class PostApiControllerTest {
         verify(postService).delete(9L)
     }
 
+    // 없는 글을 조회하면 약속한 404 응답인지 확인한다.
     @Test
     fun missingPostKeeps404Contract() {
         given(postService.one(99L)).willThrow(NotFoundException("post missing"))
@@ -130,6 +140,7 @@ class PostApiControllerTest {
             .andExpect(jsonPath("$.message").value("post missing"))
     }
 
+    // 잘못된 본문을 보내 400 응답을 확인하는 공통 함수다.
     private fun invalidBody(body: String) {
         mockMvc.perform(post("/api/v1/posts").contentType(MediaType.APPLICATION_JSON).content(body))
             .andExpect(status().isBadRequest)

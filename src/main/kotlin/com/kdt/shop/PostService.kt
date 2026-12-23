@@ -67,6 +67,7 @@ class PostService(
         title = title,
         loginId = member.loginId,
     )
+    // 회원 번호로 작성자를 찾아 글을 저장하고 새 글 번호를 돌려준다. 목록 캐시는 지운다.
     @Transactional
     @CacheEvict(cacheNames = ["shopPosts"], allEntries = true)
     fun createForMember(memberId: Long, title: String, body: String): Long {

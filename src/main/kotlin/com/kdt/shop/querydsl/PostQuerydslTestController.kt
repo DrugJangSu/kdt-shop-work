@@ -22,6 +22,7 @@ class PostQuerydslTestController(
     private val memberRepository: MemberRepository,
     private val postService: PostService,
 ) {
+    // POST /api/v1/querydsl/members 요청으로 회원을 만든다.
     @PostMapping("/members")
     fun createMember(@RequestBody request: MemberCreateRequest): ResponseEntity<Long> {
         val member = Member(loginId = request.loginId, nickname = request.nickname)
@@ -29,6 +30,7 @@ class PostQuerydslTestController(
         return ResponseEntity.ok(checkNotNull(memberRepository.save(member).id))
     }
 
+    // POST /api/v1/querydsl/posts 요청으로 글을 만든다.
     @PostMapping("/posts")
     fun createPost(@RequestBody request: QuerydslPostCreateRequest): ResponseEntity<Long> {
         // 저장은 서비스에 맡긴다. 성공하면 목록 캐시를 비우고 기존대로 200과 글 id를 보낸다.
@@ -36,6 +38,7 @@ class PostQuerydslTestController(
         return ResponseEntity.ok(postId)
     }
 
+    // 글 한 건을 작성자 정보와 함께 조회한다.
     @GetMapping("/posts/{id}")
     fun getPost(@PathVariable("id") id: Long): ResponseEntity<PostResponseByQueryDSL> {
         val post = postRepository.findPostWithMember(id)
@@ -44,10 +47,12 @@ class PostQuerydslTestController(
         return ResponseEntity.ok(post.toQuerydslResponse())
     }
 
+    // 모든 글을 작성자 정보와 함께 조회한다.
     @GetMapping("/posts")
     fun getAllPosts(): ResponseEntity<List<PostResponseByQueryDSL>> =
         ResponseEntity.ok(postRepository.findAllWithMember().map(Post::toQuerydslResponse))
 
+    // 글을 페이지 단위로 나눠 조회한다.
     @GetMapping("/posts/page")
     fun getPostsPage(pageable: Pageable): ResponseEntity<Page<PostResponseByQueryDSL>> =
         // Page의 메타데이터를 유지하면서 content에 든 엔티티를 응답 DTO로 바꾼다.

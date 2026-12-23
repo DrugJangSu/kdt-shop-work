@@ -21,6 +21,7 @@ data class ExhibitItem(
     val hallCode: String,
 )
 
+// 페이지 단위 목록 응답: 전시 목록, 페이지 번호, 크기, 전체 개수.
 data class ExhibitPageResponse(
     val content: List<ExhibitItem>,
     val page: Int,

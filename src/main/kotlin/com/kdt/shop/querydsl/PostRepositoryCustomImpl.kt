@@ -9,6 +9,7 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.data.support.PageableExecutionUtils
 
+// PostRepositoryCustom에 선언한 조회를 QueryDSL로 구현한 클래스다.
 class PostRepositoryCustomImpl(private val queryFactory: JPAQueryFactory) : PostRepositoryCustom {
     override fun findPostWithMember(id: Long): Post? =
         queryFactory.selectFrom(post)
