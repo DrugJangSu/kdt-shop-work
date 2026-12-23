@@ -1,0 +1,53 @@
+@base = http://127.0.0.1:8080
+
+### 1. 앞뒤 공백이 있는 제목과 본문으로 등록 (한 번만)
+< {%
+    client.global.clear("kdtValidatedPost");
+%}
+POST {{base}}/api/v1/posts
+Content-Type: application/json
+
+{"title":"  허용 제목  ","body":"  허용 본문  "}
+
+> {%
+    const id = response.body?.id;
+    if (response.status === 201 && Number.isSafeInteger(id) && id > 0) {
+        client.global.set("kdtValidatedPost", String(id));
+    }
+%}
+
+### 2. 방금 등록한 글의 제목 확인
+GET {{base}}/api/v1/posts/{{kdtValidatedPost}}
+
+### 3. 제목이 공백뿐인 요청
+POST {{base}}/api/v1/posts
+Content-Type: application/json
+
+{"title":"   ","body":"본문"}
+
+### 4. body 키를 빠뜨린 요청
+POST {{base}}/api/v1/posts
+Content-Type: application/json
+
+{"title":"본문 누락"}
+
+### 5. title에 명시적으로 null을 보낸 요청
+POST {{base}}/api/v1/posts
+Content-Type: application/json
+
+{"title":null,"body":"본문"}
+
+### 6. 제목 길이가 21인 요청
+POST {{base}}/api/v1/posts
+Content-Type: application/json
+
+{"title":"123456789012345678901","body":"본문"}
+
+### 7. JSON의 마지막 중괄호가 빠진 요청
+POST {{base}}/api/v1/posts
+Content-Type: application/json
+
+{"title":"괄호 없음","body":"본문"
+
+### 8. 없는 글 조회 (비교용)
+GET {{base}}/api/v1/posts/0

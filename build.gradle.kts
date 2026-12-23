@@ -36,5 +36,16 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-restclient")
     implementation("org.springframework.boot:spring-boot-starter-cache")
     implementation("org.springframework.boot:spring-boot-starter-data-redis")
-    implementation("org.springframework.boot:spring-boot-starter-validation")
+    implementation("org.springframework.boot:spring-boot-starter-validation")       // ← 오늘 추가 (06차시)
+
+    testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")   // ← 오늘 추가 (07차시)
+    testImplementation("org.springframework.boot:spring-boot-starter-data-jpa-test") // ← 오늘 추가
+    testImplementation("org.mockito.kotlin:mockito-kotlin:6.1.0")                    // ← 오늘 추가
+
+    testRuntimeOnly("com.h2database:h2")                                             // ← 오늘 추가
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")                    // ← 오늘 추가
+}
+
+tasks.test {
+    useJUnitPlatform()
 }
