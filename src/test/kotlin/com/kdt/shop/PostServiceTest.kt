@@ -72,4 +72,47 @@ class PostServiceTest {
     // 실습 회원 shop01이 연결되고 저장소가 반환한 id를 응답에 쓰는지 확인한다.
     fun createUsesShop01AndSavedId() {
         given(memberRepository.findByLoginId("shop01")).willReturn(shop01)
-// 받은 객체를 꺼내 id를 채운 뒤 돌려주어 저장
+
+        // 받은 객체를 꺼내 id를 채운 뒤 돌려주어 저장 결과를 대신한다.
+        given(postRepository.save(any<Post>())).willAnswer { invocation ->
+            invocation.getArgument<Post>(0).apply { id = 42L }
+        }
+        assertEquals(PostResponse(42L, "new", "shop01"), service.create(PostCreateRequest("new", "body")))
+        val captor = argumentCaptor<Post>()
+        verify(postRepository).save(captor.capture())
+        // 값만 비교하기보다 저장소가 돌려준 바로 그 회원 객체를 연결했는지 확인한다.
+        assertSame(shop01, captor.firstValue.member)
+        assertEquals("new", captor.firstValue.title)
+        assertEquals("body", captor.firstValue.body)
+    }
+
+    @Test
+    // 기본 작성자가 없을 때 저장소의 save()를 호출하지 않는지 확인한다.
+    fun missingWriterPreventsSave() {
+        given(memberRepository.findByLoginId("shop01")).willReturn(null)
+        assertThrows(NoSuchElementException::class.java) {
+            service.create(PostCreateRequest("title", "body"))
+        }
+        verify(postRepository, never()).save(any<Post>())
+    }
+
+    @Test
+    fun deleteRemovesFoundEntity() {
+        val found = post(3L, "delete", "body")
+        given(postRepository.findById(3L)).willReturn(Optional.of(found))
+        service.delete(3L)
+        verify(postRepository).delete(found)
+    }
+
+    @Test
+    // 없는 글이면 예외로 종료하고 delete까지 진행하지 않는지 확인한다.
+    fun missingDeleteDoesNotCallRepositoryDelete() {
+        given(postRepository.findById(99L)).willReturn(Optional.empty())
+        assertThrows(NotFoundException::class.java) { service.delete(99L) }
+        verify(postRepository, never()).delete(any<Post>())
+    }
+
+    // 테스트용 글을 만들어 id까지 채워 주는 도우미 함수다.
+    private fun post(id: Long, title: String, body: String): Post =
+        Post(member = shop01, title = title, body = body).apply { this.id = id }
+}
